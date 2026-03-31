@@ -1,0 +1,87 @@
+{% extends 'services/base.html' %}
+{% block title %}Dashboard | ServiceHub{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-wrapper">
+    <aside class="dashboard-sidebar">
+        <h2Dashboard Working</h2>
+	<a href="/">Back Home</a>
+        <ul>
+            <li><a href="#">Overview</a></li>
+            <li><a href="#">My Profile</a></li>
+            <li><a href="#">Services</a></li>
+            <li><a href="#">Booking Requests</a></li>
+            <li><a href="#">Messages</a></li>
+            <li><a href="#">Reviews</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="dashboard-header">
+            <h1>Professional Dashboard</h1>
+            <p>Manage your profile, bookings, and customer requests from one place.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="dashboard-card">
+                <h3>Jobs Received</h3>
+                <p>{{ jobs_received }}</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Jobs Completed</h3>
+                <p>{{ jobs_completed }}</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Unread Messages</h3>
+                <p>{{ messages_count }}</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Profile Views</h3>
+                <p>{{ profile_views }}</p>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Recent Booking Requests</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Budget</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in booking_requests %}
+                        <tr>
+                            <td>{{ booking.customer }}</td>
+                            <td>{{ booking.service }}</td>
+                            <td>{{ booking.budget }}</td>
+                            <td>
+                                <span class="status status-{{ booking.status|lower }}">
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="#" class="btn">Edit Profile</a>
+                <a href="#" class="btn btn-outline">Add New Service</a>
+                <a href="#" class="btn btn-outline">View Messages</a>
+            </div>
+        </div>
+    </main>
+</section>
+
+{% endblock %}

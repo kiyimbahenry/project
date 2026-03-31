@@ -1,0 +1,794 @@
+{% extends 'services/base.html' %}
+{% load static %}
+
+{% block title %}ServiceHub - Find Trusted Professionals{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceHub - Find Trusted Professionals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --dark-color: #1f2937;
+            --light-color: #f3f4f6;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin: 0 0.5rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .btn-dashboard {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 70, 229, 0.4);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000"><path fill="rgba(255,255,255,0.1)" d="M0,0 L2000,0 L2000,2000 L0,2000 Z M500,500 L1500,500 L1500,1500 L500,1500 Z"/></svg>');
+            opacity: 0.1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            color: white;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+        
+        /* Professional Cards */
+        .professional-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            margin-bottom: 2rem;
+            cursor: pointer;
+        }
+        
+        .professional-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .professional-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .professional-info {
+            padding: 1.5rem;
+        }
+        
+        .professional-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .professional-profession {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rating {
+            color: #fbbf24;
+            margin-bottom: 0.5rem;
+        }
+        
+        .charge {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+        
+        /* Modal Styling */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .profile-img-large {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--primary-color);
+        }
+        
+        .license-badge {
+            background: var(--light-color);
+            padding: 0.5rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+        }
+        
+        .location-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .location-btn:hover {
+            background: var(--secondary-color);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">ServiceHub</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#services">Services</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#how-it-works">How It Works</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#professionals">Professionals</a>
+                </li>
+            </ul>
+            <a href="/dashboard/" class="btn btn-dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-content">
+        <h1>Find Trusted Professionals<br>For Any Service</h1>
+        <p>Connect with skilled service providers, compare profiles, and agree on fair pricing before work begins</p>
+        
+        <div class="mt-4">
+            <a href="#professionals" class="btn btn-outline-light btn-lg me-2">Explore Professionals</a>
+            <a href="#" class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#professionalModal">
+                <i class="fas fa-briefcase"></i> Join as a Professional
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Search and Results Section -->
+<section class="py-5" id="searchSection">
+    <div class="container">
+        <h2 class="text-center mb-4">Find Professionals Near You</h2>
+        
+        <!-- Search Form -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-3">
+                <select class="form-select" id="searchCategory">
+                    <option value="">Select Service Category</option>
+                    <option value="medical">Medical</option>
+                    <option value="electrician">Electrician</option>
+                    <option value="plumber">Plumber</option>
+                    <option value="boda">Boda</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="beauty">Beauty</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="searchLocation" placeholder="Your Location">
+                    <button class="btn location-btn" onclick="getLiveLocation()">
+                        <i class="fas fa-location-dot"></i> Live
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <button class="btn btn-primary w-100" onclick="searchProfessionals()" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); border: none;">
+                    <i class="fas fa-search"></i> Search Professionals
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Display -->
+        <div id="resultsContainer"></div>
+    </div>
+</section>
+
+<!-- Professional Registration Modal -->
+<div class="modal fade" id="professionalModal" tabindex="-1" aria-labelledby="professionalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="professionalModalLabel">
+                    <i class="fas fa-briefcase me-2"></i> Join as a Professional
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="professionalForm" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="fullName" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="fullName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" placeholder="+256..." required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profession" class="form-label">Select Profession *</label>
+                            <select class="form-select" id="profession" required>
+                                <option value="">Choose your profession</option>
+                                <option value="medical">Medical Professional</option>
+                                <option value="electrician">Electrician</option>
+                                <option value="plumber">Plumber</option>
+                                <option value="boda">Boda Rider</option>
+                                <option value="teacher">Teacher/Tutor</option>
+                                <option value="beauty">Beauty Specialist</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="profilePic" class="form-label">Profile Picture *</label>
+                        <input type="file" class="form-control" id="profilePic" accept="image/*" required>
+                        <small class="text-muted">Upload a professional photo (Max 5MB)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="license" class="form-label">Academic/License Document *</label>
+                        <input type="file" class="form-control" id="license" accept=".pdf,.jpg,.png" required>
+                        <small class="text-muted">Upload your certificates, licenses, or academic documents (PDF or Image)</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location (Uganda) *</label>
+                            <select class="form-select" id="location" required>
+                                <option value="">Select your district</option>
+                                <option value="Kampala">Kampala</option>
+                                <option value="Wakiso">Wakiso</option>
+                                <option value="Mukono">Mukono</option>
+                                <option value="Jinja">Jinja</option>
+                                <option value="Gulu">Gulu</option>
+                                <option value="Mbale">Mbale</option>
+                                <option value="Mbarara">Mbarara</option>
+                                <option value="Entebbe">Entebbe</option>
+                                <option value="Masaka">Masaka</option>
+                                <option value="Fort Portal">Fort Portal</option>
+                                <option value="Arua">Arua</option>
+                                <option value="Lira">Lira</option>
+                                <option value="Soroti">Soroti</option>
+                                <option value="Kabale">Kabale</option>
+                                <option value="Kasese">Kasese</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="charge" class="form-label">Service Charge (UGX) *</label>
+                            <input type="number" class="form-control" id="charge" placeholder="e.g., 50000" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Years of Experience *</label>
+                        <input type="number" class="form-control" id="experience" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="education" class="form-label">Education & Qualifications *</label>
+                        <textarea class="form-control" id="education" rows="2" placeholder="e.g., Bachelor of Medicine, Certified Electrician, etc." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="skills" class="form-label">Skills & Expertise *</label>
+                        <textarea class="form-control" id="skills" rows="2" placeholder="List your key skills and areas of expertise" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="experience_detail" class="form-label">Work Experience</label>
+                        <textarea class="form-control" id="experience_detail" rows="3" placeholder="Describe your work history, previous employers, notable projects..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Professional Bio</label>
+                        <textarea class="form-control" id="bio" rows="2" placeholder="Tell clients about yourself and your approach to work..."></textarea>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I confirm that all information provided is accurate and I agree to the <a href="#">Terms and Conditions</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); border: none;">
+                        <i class="fas fa-paper-plane me-2"></i> Register as Professional
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Professional Details Modal -->
+<div class="modal fade" id="professionalDetailModal" tabindex="-1" aria-labelledby="professionalDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="professionalDetailModalLabel">Professional Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="professionalDetailContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Initialize professionals array
+    let professionals = JSON.parse(localStorage.getItem('professionals') || '[]');
+    
+    // Handle Professional Registration
+    document.getElementById('professionalForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form data
+        const fullName = document.getElementById('fullName').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const profession = document.getElementById('profession').options[document.getElementById('profession').selectedIndex].text;
+        const professionValue = document.getElementById('profession').value;
+        const location = document.getElementById('location').value;
+        const charge = document.getElementById('charge').value;
+        const experience = document.getElementById('experience').value;
+        const education = document.getElementById('education').value;
+        const skills = document.getElementById('skills').value;
+        const experience_detail = document.getElementById('experience_detail').value;
+        const bio = document.getElementById('bio').value;
+        
+        // Handle profile picture
+        const profilePicFile = document.getElementById('profilePic').files[0];
+        const licenseFile = document.getElementById('license').files[0];
+        
+        if (profilePicFile && licenseFile) {
+            const reader1 = new FileReader();
+            const reader2 = new FileReader();
+            
+            reader1.onload = function(e) {
+                const profilePicData = e.target.result;
+                
+                reader2.onload = function(e) {
+                    const licenseData = e.target.result;
+                    
+                    const professionalData = {
+                        id: Date.now(),
+                        fullName: fullName,
+                        email: email,
+                        phone: phone,
+                        profession: profession,
+                        professionValue: professionValue,
+                        location: location,
+                        charge: parseInt(charge),
+                        experience: parseInt(experience),
+                        education: education,
+                        skills: skills,
+                        experience_detail: experience_detail,
+                        bio: bio,
+                        profilePic: profilePicData,
+                        license: licenseData,
+                        rating: 4.5,
+                        jobsCompleted: Math.floor(Math.random() * 100) + 10,
+                        dateRegistered: new Date().toISOString()
+                    };
+                    
+                    professionals.push(professionalData);
+                    localStorage.setItem('professionals', JSON.stringify(professionals));
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registration Successful!',
+                        html: `<strong>${fullName}</strong>, you have successfully registered as a ${profession}.<br>
+                               Location: ${location}<br>
+                               Service Charge: UGX ${parseInt(charge).toLocaleString()}<br><br>
+                               Your application is being reviewed. We'll contact you within 24 hours.`,
+                        confirmButtonColor: '#4f46e5'
+                    });
+                    
+                    document.getElementById('professionalForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('professionalModal')).hide();
+                };
+                
+                reader2.readAsDataURL(licenseFile);
+            };
+            
+            reader1.readAsDataURL(profilePicFile);
+        } else {
+            Swal.fire('Error', 'Please upload both profile picture and license document', 'error');
+        }
+    });
+    
+    // Get live location
+    function getLiveLocation() {
+        if (navigator.geolocation) {
+            Swal.fire({
+                title: 'Getting your location...',
+                text: 'Please allow location access',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // Reverse geocoding to get location name
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
+                        .then(response => response.json())
+                        .then(data => {
+                            const location = data.address.city || data.address.town || data.address.village || data.address.state || 'Unknown';
+                            document.getElementById('searchLocation').value = location;
+                            Swal.close();
+                            Swal.fire('Success', `Location detected: ${location}`, 'success');
+                        })
+                        .catch(() => {
+                            document.getElementById('searchLocation').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                            Swal.close();
+                            Swal.fire('Success', 'Location coordinates captured!', 'success');
+                        });
+                },
+                function(error) {
+                    Swal.close();
+                    Swal.fire('Error', 'Unable to get your location. Please enter manually.', 'error');
+                }
+            );
+        } else {
+            Swal.fire('Error', 'Geolocation is not supported by your browser', 'error');
+        }
+    }
+    
+    // Search professionals
+    function searchProfessionals() {
+        const category = document.getElementById('searchCategory').value;
+        const location = document.getElementById('searchLocation').value.toLowerCase();
+        
+        let filtered = professionals;
+        
+        if (category) {
+            filtered = filtered.filter(p => p.professionValue === category);
+        }
+        
+        if (location) {
+            filtered = filtered.filter(p => p.location.toLowerCase().includes(location));
+        }
+        
+        displayResults(filtered);
+    }
+    
+    // Display search results
+    function displayResults(professionals) {
+        const container = document.getElementById('resultsContainer');
+        
+        if (professionals.length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h4>No professionals found</h4>
+                    <p>Try adjusting your search criteria or be the first professional to join!</p>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#professionalModal">
+                        <i class="fas fa-briefcase"></i> Join as Professional
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '<div class="row">';
+        professionals.forEach(pro => {
+            html += `
+                <div class="col-md-4 mb-4">
+                    <div class="professional-card" onclick="showProfessionalDetails(${pro.id})">
+                        <img src="${pro.profilePic}" class="professional-img" alt="${pro.fullName}">
+                        <div class="professional-info">
+                            <h3 class="professional-name">${pro.fullName}</h3>
+                            <p class="professional-profession"><i class="fas fa-briefcase"></i> ${pro.profession}</p>
+                            <div class="rating">
+                                ${generateStars(pro.rating)}
+                                <span class="text-muted">(${pro.rating})</span>
+                            </div>
+                            <p><i class="fas fa-map-marker-alt"></i> ${pro.location}</p>
+                            <p class="charge">UGX ${pro.charge.toLocaleString()}</p>
+                            <p><i class="fas fa-clock"></i> ${pro.experience} years experience</p>
+                            <p><i class="fas fa-check-circle"></i> ${pro.jobsCompleted} jobs completed</p>
+                            <button class="btn btn-outline-primary w-100 mt-2" onclick="showProfessionalDetails(${pro.id})">
+                                View Full Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    // Show professional details
+    function showProfessionalDetails(id) {
+        const pro = professionals.find(p => p.id === id);
+        if (!pro) return;
+        
+        const modalContent = `
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <img src="${pro.profilePic}" class="profile-img-large mb-3" alt="${pro.fullName}">
+                    <h3>${pro.fullName}</h3>
+                    <p class="text-primary"><strong>${pro.profession}</strong></p>
+                    <div class="rating mb-2">
+                        ${generateStars(pro.rating)}
+                        <span class="text-muted">(${pro.rating})</span>
+                    </div>
+                    <p><i class="fas fa-map-marker-alt"></i> ${pro.location}</p>
+                    <p><i class="fas fa-phone"></i> ${pro.phone}</p>
+                    <p><i class="fas fa-envelope"></i> ${pro.email}</p>
+                    <h4 class="mt-3">Service Charge</h4>
+                    <p class="charge">UGX ${pro.charge.toLocaleString()}</p>
+                </div>
+                <div class="col-md-8">
+                    <div class="mb-4">
+                        <h4><i class="fas fa-user-graduate"></i> Education & Qualifications</h4>
+                        <p>${pro.education}</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4><i class="fas fa-tools"></i> Skills & Expertise</h4>
+                        <p>${pro.skills}</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4><i class="fas fa-briefcase"></i> Work Experience</h4>
+                        <p>${pro.experience_detail || 'No experience details provided yet.'}</p>
+                        <p><strong>${pro.experience} years of professional experience</strong></p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4><i class="fas fa-file-alt"></i> Professional Bio</h4>
+                        <p>${pro.bio || 'No bio provided yet.'}</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4><i class="fas fa-certificate"></i> License & Certifications</h4>
+                        <button class="btn btn-primary" onclick="viewLicense(${pro.id})">
+                            <i class="fas fa-file-pdf"></i> View License Document
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn btn-success btn-lg w-100" onclick="contactProfessional(${pro.id})">
+                            <i class="fas fa-phone-alt"></i> Contact This Professional
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('professionalDetailContent').innerHTML = modalContent;
+        new bootstrap.Modal(document.getElementById('professionalDetailModal')).show();
+    }
+    
+    // View license document
+    function viewLicense(id) {
+        const pro = professionals.find(p => p.id === id);
+        if (pro && pro.license) {
+            Swal.fire({
+                title: 'License/Certificate Document',
+                html: `<iframe src="${pro.license}" width="100%" height="500px" style="border: none;"></iframe>`,
+                width: '800px',
+                showConfirmButton: true,
+                confirmButtonText: 'Close'
+            });
+        }
+    }
+    
+    // Contact professional
+    function contactProfessional(id) {
+        const pro = professionals.find(p => p.id === id);
+        Swal.fire({
+            title: 'Contact ${pro.fullName}',
+            html: `
+                <div class="text-start">
+                    <p><strong>Phone:</strong> <a href="tel:${pro.phone}">${pro.phone}</a></p>
+                    <p><strong>Email:</strong> <a href="mailto:${pro.email}">${pro.email}</a></p>
+                    <hr>
+                    <textarea id="messageText" class="form-control" rows="3" placeholder="Write your message here..."></textarea>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Send Message',
+            preConfirm: () => {
+                const message = document.getElementById('messageText').value;
+                if (!message) {
+                    Swal.showValidationMessage('Please enter a message');
+                    return false;
+                }
+                return message;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire('Message Sent!', `Your message has been sent to ${pro.fullName}. They will contact you soon.`, 'success');
+            }
+        });
+    }
+    
+    // Generate star ratings
+    function generateStars(rating) {
+        const fullStars = Math.floor(rating);
+        const halfStar = rating % 1 >= 0.5;
+        let stars = '';
+        
+        for (let i = 0; i < fullStars; i++) {
+            stars += '<i class="fas fa-star"></i>';
+        }
+        if (halfStar) {
+            stars += '<i class="fas fa-star-half-alt"></i>';
+        }
+        const emptyStars = 5 - Math.ceil(rating);
+        for (let i = 0; i < emptyStars; i++) {
+            stars += '<i class="far fa-star"></i>';
+        }
+        
+        return stars;
+    }
+    
+    // Load initial professionals for demo
+    if (professionals.length === 0) {
+        // Add demo professionals
+        const demoProfessional = {
+            id: 1,
+            fullName: "Dr. Sarah Nakato",
+            email: "sarah.nakato@example.com",
+            phone: "+256 712 345678",
+            profession: "Medical Professional",
+            professionValue: "medical",
+            location: "Kampala",
+            charge: 150000,
+            experience: 8,
+            education: "Bachelor of Medicine and Surgery - Makerere University",
+            skills: "General Medicine, Pediatrics, Emergency Care",
+            experience_detail: "Worked at Mulago Hospital for 5 years, currently running private practice",
+            bio: "Dedicated doctor committed to providing quality healthcare services",
+            profilePic: "https://via.placeholder.com/400x300?text=Dr.+Sarah",
+            license: "",
+            rating: 4.8,
+            jobsCompleted: 342,
+            dateRegistered: new Date().toISOString()
+        };
+        professionals.push(demoProfessional);
+        localStorage.setItem('professionals', JSON.stringify(professionals));
+    }
+</script>
+</body>
+</html>
+{% endblock %}
